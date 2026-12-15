@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Casino – VIP-Eintritt für Lehrkräfte</title>
+<meta name="theme-color" content="#073B2C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --felt:#0E5A43; --felt-deep:#073B2C; --ivory:#F7F1E3; --red:#B8282E; --brass:#D6AE5B; --ink:#17140F;
+}
+*{box-sizing:border-box}
+html{background:var(--felt-deep)}
+html,body{margin:0}
+body{
+  min-height:100vh; color:var(--ivory); font-family:Manrope,system-ui,sans-serif; line-height:1.5;
+  background:
+    radial-gradient(120% 70% at 50% 0%, #13704F 0%, var(--felt) 45%, var(--felt-deep) 100%);
+  background-repeat:no-repeat; background-color:var(--felt-deep);
+}
+main{max-width:440px; margin:0 auto; padding:40px 22px 56px; text-align:center}
+.marquee{font-family:Limelight,serif; font-size:clamp(46px,14vw,64px); line-height:1; margin:0; color:var(--brass);
+  text-shadow:0 2px 0 #6E5520, 0 0 24px rgba(214,174,91,.35)}
+.sub{margin:10px 0 30px; font-size:17px; color:#D9E6DE}
+
+/* the card */
+.table{perspective:1200px; margin:0 auto 18px; width:min(300px,80vw); aspect-ratio:5/7}
+.card{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.card.open{transform:rotateY(180deg)}
+.face{position:absolute; inset:0; border-radius:18px; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  box-shadow:0 18px 40px rgba(0,0,0,.45), 0 2px 0 rgba(0,0,0,.25)}
+.back{background:var(--ivory); padding:12px}
+.back .pattern{width:100%; height:100%; border-radius:10px; background-color:var(--red);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.16) 0 2px, transparent 2px 14px);
+  display:flex; align-items:center; justify-content:center; border:2px solid #8E1C21}
+.back .seal{width:96px; height:96px; border-radius:50%; background:var(--ivory); color:var(--red);
+  display:flex; align-items:center; justify-content:center; font-family:Limelight,serif; font-size:30px;
+  box-shadow:0 0 0 6px var(--red), 0 0 0 8px var(--ivory)}
+.front{background:var(--ivory); color:var(--ink); transform:rotateY(180deg); padding:18px;
+  display:flex; flex-direction:column; justify-content:center; align-items:center}
+.corner{position:absolute; font-family:Limelight,serif; font-size:22px; line-height:1; color:var(--red); text-align:center}
+.corner span{display:block; font-size:20px}
+.corner.tl{top:14px; left:14px}
+.corner.br{bottom:14px; right:14px; transform:rotate(180deg)}
+.front .suit{font-size:64px; line-height:1; color:var(--red)}
+.front h2{font-family:Limelight,serif; font-weight:400; font-size:30px; line-height:1.1; margin:10px 0 6px}
+.front p{margin:0; font-size:15px}
+.front .ok{margin-top:14px; display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:15px;
+  color:#0E5A43; background:#E3EFE7; padding:8px 14px; border-radius:999px}
+.front .ok svg{width:18px; height:18px}
+
+button.flip{font:inherit; font-weight:800; font-size:17px; color:var(--ink); background:var(--brass); border:0;
+  border-radius:999px; padding:14px 28px; min-height:48px; cursor:pointer; box-shadow:0 4px 0 #8C6E2E}
+button.flip:active{transform:translateY(2px); box-shadow:0 2px 0 #8C6E2E}
+button.flip:focus-visible{outline:3px solid var(--ivory); outline-offset:3px}
+button.flip[hidden]{display:none}
+
+.facts{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:30px 0 0; text-align:left}
+.fact{background:rgba(7,59,44,.65); border:1px solid rgba(214,174,91,.45); border-radius:14px; padding:14px 16px}
+.fact dt{font-size:13px; color:var(--brass); font-weight:600}
+.fact dd{margin:2px 0 0; font-size:18px; font-weight:800}
+
+.rules{margin:30px 0 0; text-align:left; background:var(--ivory); color:var(--ink); border-radius:16px; padding:20px 22px}
+.rules h3{font-family:Limelight,serif; font-weight:400; font-size:24px; margin:0 0 10px; color:var(--felt)}
+.rules ul{margin:0; padding:0; list-style:none}
+.rules li{position:relative; padding-left:26px; margin:8px 0; font-size:15px}
+.rules li::before{content:"♦"; position:absolute; left:0; top:0; color:var(--red)}
+footer{margin-top:28px; font-size:13px; color:#B9CFC3}
+
+@media (prefers-reduced-motion: reduce){ .card{transition:none} }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="marquee">Casino</h1>
+  <p class="sub" id="sub">Ihr VIP-Eintritt wartet auf Sie.</p>
+
+  <div class="table">
+    <div class="card" id="card" aria-live="polite">
+      <div class="face back" aria-hidden="false" id="back">
+        <div class="pattern"><div class="seal">VIP</div></div>
+      </div>
+      <div class="face front" id="front" aria-hidden="true">
+        <div class="corner tl">V<span>♠</span></div>
+        <div class="corner br">V<span>♠</span></div>
+        <div class="suit" aria-hidden="true">♠</div>
+        <h2>Willkommen!</h2>
+        <p>VIP-Eintritt für Lehrkräfte</p>
+        <p id="ticketLine">Ticket</p>
+        <div class="ok">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          Eintritt bestätigt
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="flip" id="flip" type="button">Karte aufdecken</button>
+
+  <dl class="facts">
+    <div class="fact"><dt>Wann</dt><dd>Freitag, 18.12.</dd></div>
+    <div class="fact"><dt>Wo</dt><dd>Raum 5.05a</dd></div>
+  </dl>
+
+  <section class="rules" aria-labelledby="rulesTitle">
+    <h3 id="rulesTitle">Hausregeln für Lehrkräfte</h3>
+    <ul>
+      <li>Diese Seite am Eingang vorzeigen, dann geht es direkt an den Tisch.</li>
+      <li>Gespielt wird nur mit Casino-Chips, nicht mit Noten.</li>
+      <li>Wer verliert, darf trotzdem keine Hausaufgaben verteilen.</li>
+    </ul>
+  </section>
+
+  <footer>Viel Glück am Tisch!</footer>
+</main>
+<script>
+(function(){
+  var t = parseInt(new URLSearchParams(location.search).get('t'), 10);
+  var line = document.getElementById('ticketLine');
+  if (t >= 1 && t <= 5) {
+    line.textContent = 'Ticket ' + t + ' von 5';
+  } else {
+    line.textContent = 'VIP-Ticket';
+  }
+  var card = document.getElementById('card');
+  var btn = document.getElementById('flip');
+  var front = document.getElementById('front');
+  var back = document.getElementById('back');
+  function open(){
+    card.classList.add('open');
+    front.setAttribute('aria-hidden','false');
+    back.setAttribute('aria-hidden','true');
+    btn.hidden = true;
+    document.getElementById('sub').textContent = 'Schön, dass Sie da sind.';
+  }
+  btn.addEventListener('click', open);
+  card.addEventListener('click', open);
+})();
+</script>
+</body>
+</html>
