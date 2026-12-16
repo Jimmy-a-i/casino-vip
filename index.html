@@ -72,7 +72,21 @@ button.flip[hidden]{display:none}
 .rules li::before{content:"♦"; position:absolute; left:0; top:0; color:var(--red)}
 footer{margin-top:28px; font-size:13px; color:#B9CFC3}
 
-@media (prefers-reduced-motion: reduce){ .card{transition:none} }
+.pin{margin:0 auto; max-width:300px}
+.pin[hidden]{display:none}
+.pin label{display:block; font-size:15px; margin-bottom:8px; color:#D9E6DE}
+.pin-row{display:flex; gap:10px}
+.pin input{flex:1; min-width:0; font:inherit; font-weight:800; font-size:24px; letter-spacing:.4em; text-align:center;
+  padding:10px 8px; min-height:48px; border-radius:12px; border:2px solid var(--brass); background:var(--ivory); color:var(--ink)}
+.pin input:focus-visible{outline:3px solid var(--ivory); outline-offset:2px}
+.pin button{font:inherit; font-weight:800; font-size:16px; color:var(--ink); background:var(--brass); border:0;
+  border-radius:12px; padding:0 18px; min-height:48px; cursor:pointer; box-shadow:0 4px 0 #8C6E2E}
+.pin button:focus-visible{outline:3px solid var(--ivory); outline-offset:3px}
+.pin .err{min-height:22px; margin:10px 0 0; font-size:15px; font-weight:600; color:#FFD0C9}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+@media (prefers-reduced-motion: reduce){ .card{transition:none} .shake{animation:none} }
 </style>
 </head>
 <body>
@@ -101,6 +115,15 @@ footer{margin-top:28px; font-size:13px; color:#B9CFC3}
   </div>
 
   <button class="flip" id="flip" type="button">Karte aufdecken</button>
+
+  <form class="pin" id="pin" hidden autocomplete="off">
+    <label for="code">Code vom Einlass eingeben</label>
+    <div class="pin-row">
+      <input id="code" name="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="err">
+      <button type="submit">Aufdecken</button>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+  </form>
 
   <dl class="facts">
     <div class="fact"><dt>Wann</dt><dd>Freitag, 18.12.</dd></div>
@@ -131,15 +154,42 @@ footer{margin-top:28px; font-size:13px; color:#B9CFC3}
   var btn = document.getElementById('flip');
   var front = document.getElementById('front');
   var back = document.getElementById('back');
+  var form = document.getElementById('pin');
+  var input = document.getElementById('code');
+  var err = document.getElementById('err');
+  var KEY = '15149cbb443e761ae48448b6237997081fe60a7856d50eb9348136b80544fbbb';
   function open(){
     card.classList.add('open');
     front.setAttribute('aria-hidden','false');
     back.setAttribute('aria-hidden','true');
-    btn.hidden = true;
+    form.hidden = true;
     document.getElementById('sub').textContent = 'Schön, dass Sie da sind.';
   }
-  btn.addEventListener('click', open);
-  card.addEventListener('click', open);
+  function ask(){
+    if (card.classList.contains('open')) return;
+    btn.hidden = true;
+    form.hidden = false;
+    input.focus();
+  }
+  function hex(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = input.value.trim();
+    if (!/^[0-9]{4}$/.test(v)) { err.textContent = 'Bitte genau 4 Ziffern eingeben.'; return; }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode('casino-vip:' + v)).then(function(d){
+      if (hex(d) === KEY) { err.textContent = ''; open(); }
+      else {
+        err.textContent = 'Falscher Code. Bitte nochmal versuchen.';
+        input.value = '';
+        form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
+        input.focus();
+      }
+    });
+  });
+  btn.addEventListener('click', ask);
+  card.addEventListener('click', ask);
 })();
 </script>
 </body>
